@@ -11,6 +11,8 @@ from .evaluate import evaluate_file
 from .runtime import LMLMRuntime
 from .tokenizer import BPETokenizer, ByteTokenizer
 from .training import train_from_text
+from .datasets import build_dataset_manifest, read_corpus_file
+from .tokenizer_bundle import export_tokenizer_bundle
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -52,6 +54,18 @@ def build_parser() -> argparse.ArgumentParser:
     train.add_argument("--eval-every", type=int, default=25)
     train.add_argument("--save-every", type=int, default=0)
     train.add_argument("--resume-from", type=Path)
+
+    tokenizer_train = commands.add_parser("tokenizer-train", help="train and export an exact-size local BPE tokenizer")
+    tokenizer_train.add_argument("corpus", type=Path)
+    tokenizer_train.add_argument("--output", type=Path, required=True)
+    tokenizer_train.add_argument("--vocab-size", type=int, default=32_768)
+    tokenizer_train.add_argument("--min-frequency", type=int, default=2)
+
+    manifest = commands.add_parser("dataset-manifest", help="validate train/validation/test corpus splits")
+    manifest.add_argument("--train", nargs="+", type=Path, required=True)
+    manifest.add_argument("--validation", nargs="+", type=Path, required=True)
+    manifest.add_argument("--test", nargs="+", type=Path, required=True)
+    manifest.add_argument("--output", type=Path, required=True)
 
     generate = commands.add_parser("generate", help="generate from a local checkpoint")
     generate.add_argument("checkpoint", type=Path)
@@ -153,6 +167,19 @@ def main() -> None:
             resume_from=args.resume_from,
         )
         print(f"Saved resumable local LMLM checkpoint: {path}")
+    elif args.command == "tokenizer-train":
+        from .tokenizer import BPETokenizer
+        corpus, _metadata = read_corpus_file(args.corpus)
+        tokenizer = BPETokenizer.train_exact(
+            corpus, vocab_size=args.vocab_size, min_frequency=args.min_frequency
+        )
+        export_tokenizer_bundle(tokenizer, args.output)
+        print(json.dumps({"output": str(args.output), "vocab_size": tokenizer.vocab_size}, indent=2))
+    elif args.command == "dataset-manifest":
+        manifest = build_dataset_manifest(
+            train=args.train, validation=args.validation, test=args.test, output=args.output
+        )
+        print(json.dumps({"output": str(args.output), "counts": manifest["counts"]}, indent=2))
     elif args.command == "generate":
         runtime = LMLMRuntime.from_checkpoint(args.checkpoint, device=args.device)
         print(
