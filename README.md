@@ -170,6 +170,16 @@ credentials; see [SECURITY.md](SECURITY.md).
 
 Historical assets remain pending provenance and licensing review.
 
+## Tokenizer and dataset readiness
+
+Foundation v1.5 adds strict exact-size BPE training and local dataset manifests:
+
+- `lmlm tokenizer-train data/train.txt --output artifacts/tokenizer --vocab-size 32768` fails unless the real learned vocabulary reaches the exact target; it never pads token IDs.
+- `lmlm dataset-manifest --train data/train/*.txt --validation data/validation/*.txt --test data/test/*.txt --output artifacts/dataset-manifest.json` validates UTF-8, normalization, provenance hashes, and exact-content split disjointness.
+- Tokenizer fitting is performed on training text only. Exact hashes do not detect semantic or near-duplicate leakage.
+
+See [Foundation v1.5](docs/specs/LMLM_FOUNDATION_V1_5_DATA_TOKENIZER.md). These readiness tools do not train or release a Nano checkpoint.
+
 ## LMLM Foundation v1 specifications
 
 The proposed family and protocol contracts are documented separately from the current experimental text-only implementation:
