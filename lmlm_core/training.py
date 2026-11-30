@@ -152,7 +152,8 @@ def train_from_text(
         interval_losses.append(float(loss.detach().item()))
         should_evaluate = validation_text is not None and (step % eval_every == 0 or step == steps)
         if should_evaluate: record(step)
-        if save_every > 0 and step % save_every == 0:
+        should_save = (save_every > 0 and step % save_every == 0) or (checkpoint_dir is not None and should_evaluate)
+        if should_save:
             periodic = Path(checkpoint_dir) / f"step-{step:06d}.pt" if checkpoint_dir is not None else destination.with_name(f"{destination.stem}.step-{step:06d}.pt")
             save_training_checkpoint(periodic, step)
     if interval_losses: record(steps)
