@@ -167,3 +167,15 @@ credentials; see [SECURITY.md](SECURITY.md).
 - `server.js` — existing Node API; its chat route is a mock.
 
 Historical assets remain pending provenance and licensing review.
+
+## LMLM Foundation v1 specifications
+
+The proposed family and protocol contracts are documented separately from the current experimental text-only implementation:
+
+- [Model family specification](docs/specs/LMLM_MODEL_FAMILY_V1.md) — Nano through Titan target tiers, configuration contract and release lifecycle.
+- [Tokenizer bundle specification](docs/specs/LMLM_TOKENIZER_BUNDLE_V1.md) — four coordinated tokenizer artifacts and validation requirements.
+- [Conversation protocol specification](docs/specs/LMLM_CONVERSATION_PROTOCOL_V1.md) — message boundaries, multimodal markers, handoff semantics and tool security.
+- [Model-family JSON Schema](docs/specs/lmlm-model-family.schema.json).
+- [Tokenizer-config JSON Schema](docs/specs/lmlm-tokenizer-config.schema.json).
+
+These are specifications, not completed runtime features. The current native implementation remains an experimental text-only baseline. The four-file tokenizer bundle, protocol parser, multimodal payload handling, seven trained model checkpoints and expanded command suite are not yet implemented.

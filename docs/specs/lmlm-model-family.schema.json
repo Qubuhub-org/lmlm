@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lmlm.local/schemas/model-family-v1.schema.json",
+  "title": "LMLM Model Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model_id",
+    "profile",
+    "target_parameters",
+    "architecture",
+    "tokenizer",
+    "checkpoint"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "model_id": {
+      "type": "string",
+      "pattern": "^lmlm-(nano|mini|small|base|pro|ultra|titan)(-[a-z0-9.-]+)?$"
+    },
+    "profile": {
+      "enum": [
+        "nano",
+        "mini",
+        "small",
+        "base",
+        "pro",
+        "ultra",
+        "titan"
+      ]
+    },
+    "target_parameters": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "measured_parameters": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "revision",
+        "hidden_size",
+        "num_layers",
+        "num_heads",
+        "num_kv_heads",
+        "intermediate_size",
+        "context_length",
+        "vocab_size"
+      ],
+      "properties": {
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hidden_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "num_layers": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "num_heads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "num_kv_heads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "intermediate_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "context_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "vocab_size": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "position_encoding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "activation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalization": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "tokenizer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundle_version",
+        "bundle_sha256",
+        "protocol_version"
+      ],
+      "properties": {
+        "bundle_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bundle_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "protocol_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "format_version"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantization": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shard_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "training": {
+      "type": "object"
+    },
+    "evaluation": {
+      "type": "object"
+    },
+    "supported_backends": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    }
+  }
+}

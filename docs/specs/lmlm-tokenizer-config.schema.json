@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lmlm.local/schemas/tokenizer-config-v1.schema.json",
+  "title": "LMLM Tokenizer Configuration v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "algorithm",
+    "vocab_size",
+    "special_tokens",
+    "normalization",
+    "pre_tokenization",
+    "decoder"
+  ],
+  "properties": {
+    "format": {
+      "const": "lmlm-tokenizer"
+    },
+    "format_version": {
+      "const": "1"
+    },
+    "algorithm": {
+      "enum": [
+        "byte",
+        "byte_bpe"
+      ]
+    },
+    "vocab_size": {
+      "type": "integer",
+      "minimum": 4
+    },
+    "special_tokens": {
+      "type": "object",
+      "required": [
+        "pad",
+        "bos",
+        "eos",
+        "unk"
+      ],
+      "properties": {
+        "pad": {
+          "$ref": "#/$defs/token"
+        },
+        "bos": {
+          "$ref": "#/$defs/token"
+        },
+        "eos": {
+          "$ref": "#/$defs/token"
+        },
+        "unk": {
+          "$ref": "#/$defs/token"
+        },
+        "additional": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/token"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "normalization": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "pre_tokenization": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "decoder": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "model_file": {
+      "const": "tokenizer.model"
+    },
+    "json_file": {
+      "const": "tokenizer.json"
+    }
+  },
+  "$defs": {
+    "token": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "content",
+        "id"
+      ],
+      "properties": {
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
