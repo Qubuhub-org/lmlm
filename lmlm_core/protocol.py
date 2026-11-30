@@ -194,12 +194,12 @@ def serialize_message(message: Message) -> str:
                 raise ValueError("text segment cannot be resumed after a modality marker in v1")
             body_parts.append(MODALITY_TOKENS[segment.kind])
             previous_kind = segment.kind
+        if _TOKEN_RE.search(segment.content):
+            raise ValueError("segment content contains a reserved protocol token spelling")
         body_parts.append(segment.content)
     if previous_untrusted:
         body_parts.append(UNTRUSTED_END)
     body = "".join(body_parts)
-    if _TOKEN_RE.search(body):
-        raise ValueError("segment content contains a reserved protocol token spelling")
     return MESSAGE_START + header + HEADER_END + body + message.ending
 
 
