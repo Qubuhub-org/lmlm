@@ -126,6 +126,28 @@ class BPETokenizer(ByteTokenizer):
             merges.append(pair)
         return cls(merges)
 
+    @classmethod
+    def train_exact(
+        cls,
+        text: str,
+        *,
+        vocab_size: int = 32_768,
+        min_frequency: int = 2,
+    ) -> "BPETokenizer":
+        """Train BPE and fail unless the requested vocabulary is reached exactly.
+
+        No placeholder IDs or synthetic padding are introduced. A corpus that
+        cannot supply enough eligible merges is rejected with its achieved size.
+        """
+        tokenizer = cls.train(text, vocab_size=vocab_size, min_frequency=min_frequency)
+        if tokenizer.vocab_size != vocab_size:
+            raise ValueError(
+                f"Unable to reach requested vocabulary size {vocab_size}; "
+                f"corpus produced {tokenizer.vocab_size} tokens. "
+                "Provide a larger or more diverse training corpus, or lower min_frequency."
+            )
+        return tokenizer
+
     def encode(self, text: str, *, add_bos: bool = False, add_eos: bool = False) -> list[int]:
         if not isinstance(text, str):
             raise TypeError("text must be a string")
