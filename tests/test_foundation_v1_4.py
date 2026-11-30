@@ -136,5 +136,34 @@ class TrainingLifecycleTests(unittest.TestCase):
             )
 
 
+
+class TrainingCliTests(unittest.TestCase):
+    def test_train_command_exposes_resume_and_checkpoint_controls(self):
+        from lmlm_core.__main__ import build_parser
+
+        args = build_parser().parse_args([
+            "train", "data/train.txt",
+            "--output", "artifacts/model.pt",
+            "--steps", "120",
+            "--save-every", "20",
+            "--checkpoint-dir", "artifacts/checkpoints",
+            "--validation-corpus", "data/validation.txt",
+            "--history", "artifacts/history.jsonl",
+            "--resume-from", "artifacts/checkpoints/step-000040.pt",
+        ])
+        self.assertEqual(args.steps, 120)
+        self.assertEqual(args.save_every, 20)
+        self.assertEqual(args.checkpoint_dir.as_posix(), "artifacts/checkpoints")
+        self.assertEqual(args.validation_corpus.as_posix(), "data/validation.txt")
+        self.assertEqual(args.history.as_posix(), "artifacts/history.jsonl")
+        self.assertEqual(args.resume_from.as_posix(), "artifacts/checkpoints/step-000040.pt")
+
+    def test_train_tokenizer_selection_is_deferred_until_new_training(self):
+        from lmlm_core.__main__ import build_parser
+
+        args = build_parser().parse_args(["train", "data/train.txt"])
+        self.assertIsNone(args.tokenizer)
+
+
 if __name__ == "__main__":
     unittest.main()
