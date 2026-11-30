@@ -180,6 +180,23 @@ Foundation v1.5 adds strict exact-size BPE training and local dataset manifests:
 
 See [Foundation v1.5](docs/specs/LMLM_FOUNDATION_V1_5_DATA_TOKENIZER.md). These readiness tools do not train or release a Nano checkpoint.
 
+
+## Nano preflight (Foundation v1.6)
+
+Run a strict data/tokenizer preflight before allocating resources for Nano:
+
+```bash
+lmlm nano-preflight \
+  --train data/train/*.txt \
+  --validation data/validation/*.txt \
+  --test data/test/*.txt \
+  --output-dir artifacts/nano-preflight
+```
+
+This fits the exact 32,768-token BPE vocabulary on training files only, validates normalized split hashes and tokenizer bundle round-trip, checks minimum token counts, and writes `nano-preflight.json`. It also reports transparent FP32/AdamW memory lower bounds. It **does not train Nano**, assess target hardware capacity, detect semantic dataset leakage, or create a checkpoint. A successful preflight is not a model-readiness or quality certification.
+
+See [Nano preflight specification](docs/specs/LMLM_FOUNDATION_V1_6_NANO_PREFLIGHT.md) for gate definitions, resource formulas, exclusions, and limitations.
+
 ## LMLM Foundation v1 specifications
 
 The proposed family and protocol contracts are documented separately from the current experimental text-only implementation:
