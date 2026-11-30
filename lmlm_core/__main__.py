@@ -168,7 +168,6 @@ def main() -> None:
         )
         print(f"Saved resumable local LMLM checkpoint: {path}")
     elif args.command == "tokenizer-train":
-        from .tokenizer import BPETokenizer
         corpus, _metadata = read_corpus_file(args.corpus)
         tokenizer = BPETokenizer.train_exact(
             corpus, vocab_size=args.vocab_size, min_frequency=args.min_frequency
