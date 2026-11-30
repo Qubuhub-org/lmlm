@@ -1,71 +1,181 @@
-# LMLM — Local Multi-Language AI Model
+# LMLM — Large Multimodal Local Model
 
-LMLM is a repository for local-AI experiments, model-training utilities, a small Node.js API, worker examples, notebooks, and project documentation.
+LMLM is an in-built model family designed to run inside the user's own device,
+environment, or local playground. The model and its runtime are the product;
+external model registries are not the core architecture.
 
-> Repository scope note: this repository contains multiple research artifacts and runtime experiments. Not every experiment is a packaged feature or covered by the same dependency environment.
+This repository contains historical experiments and multiple language stacks.
+The `lmlm-core` package establishes a native, local-first foundation without
+depending on a hosted model provider.
 
-## Current API service
+## Current implementation
 
-The root Node.js service exposes:
+The native core currently provides:
 
-- `GET /healthz` — service health check.
-- `POST /api/chat` — a **mock chat endpoint** for integration testing. It echoes a validated message and does not call a model provider.
-- `GET /api/joke` — a validated proxy to the JokeAPI service.
+- A reversible UTF-8 byte tokenizer.
+- A deterministic byte-pair (BPE) tokenizer trained from local text.
+- A validated decoder-only transformer with tokenizer-sized vocabularies.
+- Local checkpoint save/load, including tokenizer metadata.
+- Small-corpus training and a command-line interface.
+- Deterministic next-token evaluation with cross-entropy and perplexity.
+- CPU execution, with optional CUDA and Apple MPS acceleration through PyTorch.
 
-The API uses an origin allowlist. Set `CORS_ORIGINS` to a comma-separated list of permitted browser origins before deployment. The default permits only local development origins.
+**Status:** experimental text-only baseline. This is not yet a complete
+multimodal model, and no production-trained checkpoint is included. The
+existing Node `/api/chat` endpoint remains a mock and is not connected to this
+neural runtime.
 
-### Run locally
+## Requirements and installation
 
-Requirements: Node.js 20 or newer.
-
-```bash
-git clone https://github.com/Qubuhub-org/lmlm.git
-cd lmlm
-npm install
-npm test
-npm start
-```
-
-The API listens on port `3000` by default. Set `PORT` to change it.
-
-### Run in Docker
-
-```bash
-docker build -t lmlm-api .
-docker run --rm -p 3000:3000 lmlm-api
-```
-
-To permit a frontend hosted on another origin, configure the allowlist explicitly, for example:
+- Python 3.10 or newer.
+- PyTorch 2.2 or newer for training, inference, and evaluation.
 
 ```bash
-CORS_ORIGINS="http://localhost:5173,https://your-approved-domain.example" npm start
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[runtime]"
 ```
 
-Replace the example domain with a domain you control before deployment.
+## Quick start
 
-## Repository map
+Create a local UTF-8 corpus with enough content for the configured context:
 
-- `server.js` — Node.js API implementation.
-- `server.test.js` — API regression tests.
-- `worker.js` — Cloudflare Workers service-binding example.
-- `Lmlm/` — model-training utilities and experiments.
-- `Model/` and `Modelfile/` — model configuration examples.
-- `docs/` — static project documentation.
-- `*.ipynb` and related data/model files — research notebooks and artifacts.
+```bash
+mkdir -p data
+printf 'LMLM is a local model. It learns from local text.\n' > data/sample.txt
+```
 
-## Python research environment
+Train a byte-tokenized model:
 
-The root `requirements.txt` contains legacy pinned dependencies. It is **not** the dependency manifest for the Node API, and installing it into a modern Python environment may fail or introduce compatibility/security concerns. Before running model-training experiments, create an isolated environment and establish a tested, experiment-specific dependency set. Do not upgrade the legacy pins in bulk without validating the notebooks and training scripts that depend on them.
+```bash
+lmlm train data/sample.txt --output artifacts/lmlm-byte.pt --steps 100
+```
 
-The Python training utilities may require datasets, model checkpoints, and hardware-specific packages not installed by the Node setup. Training and inference support should be treated as unverified until the corresponding workflows and tests pass.
+Or train a BPE vocabulary from the same local corpus:
 
-## Security
+```bash
+lmlm train data/sample.txt --output artifacts/lmlm-bpe.pt --steps 100 \
+  --tokenizer bpe --vocab-size 512 --min-frequency 2
+```
 
-- Do not commit API keys, Kaggle tokens, populated environment files, or other credentials.
-- Use environment variables or a secret manager for runtime credentials.
-- If a credential was committed previously, rotate it at the issuing provider; deleting it from the current file does not remove historical copies.
-- Review [SECURITY.md](SECURITY.md) and [the remediation notes](docs/REMEDIATION.md) before deploying.
+Generate locally:
 
-## CI and documentation
+```bash
+lmlm generate artifacts/lmlm-bpe.pt "LMLM is"
+```
 
-GitHub Actions validates the Node API syntax and regression tests, builds the API container, validates the static documentation, and publishes only the `docs/` directory to GitHub Pages. These checks do not certify the Python, Java, Swift, notebook, or model-training experiments.
+Evaluate on a held-out UTF-8 text file:
+
+```bash
+lmlm evaluate artifacts/lmlm-bpe.pt data/validation.txt
+```
+
+Evaluation reports mean next-token cross-entropy loss, perplexity, the number
+of scored target tokens, and the number of evaluation windows. The evaluator
+uses fixed contiguous windows, scores every next-token target exactly once,
+and does not shuffle or upload the corpus. Use a validation corpus that was
+not used for training; otherwise the result is not a meaningful generalization
+estimate. Perplexity is only comparable across models evaluated on the same
+tokenization and dataset.
+
+## Reproducible benchmark pipeline
+
+Run a local byte/BPE comparison from one UTF-8 corpus:
+
+```bash
+lmlm benchmark data/corpus.txt --output-dir artifacts/benchmark \
+  --steps 500 --eval-every 50 --seed 17 --device cpu
+```
+
+The command makes deterministic, contiguous, non-overlapping train/validation/test
+character splits (80/10/10 by default). The BPE vocabulary is fitted on the
+training split only. Validation data is used for periodic monitoring; the test
+split is evaluated only after training and is not used for model selection.
+The split manifest records character counts and SHA-256 hashes without copying
+the source corpus into the output directory.
+
+Each tokenizer run writes:
+
+- `final.pt` — final model checkpoint.
+- `checkpoints/step-*.pt` — periodic model checkpoints at validation intervals.
+- `history.jsonl` — interval training loss and validation loss/perplexity.
+- Validation and held-out test metrics in the top-level `benchmark.json`.
+
+The report includes cross-entropy, perplexity, scored token counts, and
+**bits-per-byte**. Bits-per-byte normalizes next-token negative log likelihood
+by the UTF-8 bytes represented by scored target tokens, making byte/BPE
+comparisons more meaningful. Perplexity and token counts remain tokenizer-
+dependent and should not be compared directly across different tokenizers.
+Use the same corpus, split ratios, model dimensions, training steps, and seed
+when comparing runs. The default split is a simple contiguous character split;
+for multi-document datasets, prepare document-level splits yourself to prevent
+near-duplicate or related documents crossing split boundaries.
+
+All source text and outputs stay local. The benchmark does not upload corpora
+or call remote inference providers.
+
+## Reproducibility
+
+Training uses a configurable random seed (default `17`):
+
+```bash
+lmlm train data/train.txt --output artifacts/model.pt --seed 17
+```
+
+This seeds PyTorch's random generator. Exact bit-for-bit reproducibility across
+different devices, PyTorch versions, and accelerator kernels is not guaranteed.
+
+## Python API
+
+```python
+from lmlm_core.evaluate import evaluate_file
+from lmlm_core.runtime import LMLMRuntime
+
+runtime = LMLMRuntime.from_checkpoint("artifacts/model.pt", device="cpu")
+metrics = evaluate_file(runtime, "data/validation.txt")
+print(metrics)
+```
+
+An untrained model produces random output. Train it before using it for a task.
+The current BPE trainer is a simple deterministic implementation intended for
+small local corpora, not a high-throughput production tokenizer trainer.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions also runs CPU PyTorch training, checkpoint, generation, and
+evaluation tests, plus the existing Node API checks and Docker build.
+
+The new Python core and legacy Python experiments have separate dependency
+sets. Do not install the root legacy `requirements.txt` into the core
+environment; many pins are from older Python ecosystems.
+
+## Security and repository map
+
+The core model does not require a hosted provider key. Legacy provider
+adapters remain separate. Never commit populated environment files or
+credentials; see [SECURITY.md](SECURITY.md).
+
+- `lmlm_core/` — native tokenizer, model, runtime, trainer, and evaluator.
+- `tests/` — core tests.
+- `docs/RECONSTRUCTION_STATUS.md` — reconstruction status and limitations.
+- `docs/REPOSITORY_AUDIT.md` — legacy asset and provenance inventory.
+- `server.js` — existing Node API; its chat route is a mock.
+
+Historical assets remain pending provenance and licensing review.
+
+## LMLM Foundation v1 specifications
+
+The proposed family and protocol contracts are documented separately from the current experimental text-only implementation:
+
+- [Model family specification](docs/specs/LMLM_MODEL_FAMILY_V1.md) — Nano through Titan target tiers, configuration contract and release lifecycle.
+- [Tokenizer bundle specification](docs/specs/LMLM_TOKENIZER_BUNDLE_V1.md) — four coordinated tokenizer artifacts and validation requirements.
+- [Conversation protocol specification](docs/specs/LMLM_CONVERSATION_PROTOCOL_V1.md) — message boundaries, multimodal markers, handoff semantics and tool security.
+- [Model-family JSON Schema](docs/specs/lmlm-model-family.schema.json).
+- [Tokenizer-config JSON Schema](docs/specs/lmlm-tokenizer-config.schema.json).
+
+These are specifications, not completed runtime features. The current native implementation remains an experimental text-only baseline. The four-file tokenizer bundle, protocol parser, multimodal payload handling, seven trained model checkpoints and expanded command suite are not yet implemented.

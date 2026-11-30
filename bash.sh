@@ -1,4 +1,30 @@
-``bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi.llvms``
+lmlm-tokenizer train data/corpus.txt \
+  --output artifacts/tokenizer
+
+lmlm-train \
+  --model nano \
+  --tokenizer artifacts/tokenizer \
+  --dataset data/train
+
+lmlm-eval \
+  --model artifacts/lmlm-nano
+
+lmlm-chat \
+  --model artifacts/lmlm-nano
+
+lmlm-api \
+  --model artifacts/lmlm-nano
+pip install -e ".[lmlm-runtime]"
+
+lmlm benchmark data/corpus.txt \
+  --output-dir artifacts/benchmark \
+  --steps 500 \
+  --eval-every 50 \
+  --seed 17 \
+  --device cpu
+curl -fsSL https://raw.githubusercontent.com/continuedev/continue/main/extensions/cli/scripts/install.sh | bash
+
+bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi.llvms``
 ollama pull llama3.2
 echo "FROM llama3.2" >> Modelfile
 echo "SYSTEM You are a friendly assistant." >> Modelfile
@@ -38,3 +64,22 @@ ollama push lmlm/Ollama.ai
 # Example: Add this to your Modelfile to teach it about your specific database
 MESSAGE user "What is the schema for our user table?"
 MESSAGE assistant "The 'users' table has four columns: id (INT), username (VARCHAR), email (VARCHAR), and created_at (TIMESTAMP)."
+
+
+# Download dependencies
+go mod download
+
+# Run the main package tests
+go test .
+
+# Run all packages (includes the intentionally failing test)
+go test ./...
+
+# Build the module
+go build ./...
+
+# Inspect dependencies
+go list -m all
+
+# Check module dependencies
+go mod graph
