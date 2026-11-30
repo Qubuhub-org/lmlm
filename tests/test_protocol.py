@@ -62,7 +62,7 @@ class ProtocolRoundTripTests(unittest.TestCase):
         self.assertEqual(parse_conversation(serialize_conversation(messages)), messages)
 
     def test_malformed_and_incomplete_messages_are_rejected(self):
-        with self.assertRaisesRegex(ValueError, "missing ending"):
+        with self.assertRaisesRegex(ValueError, "missing an ending"):
             parse_conversation("<lmlm_message_start>user<lmlm_header_end>hello")
         with self.assertRaisesRegex(ValueError, "expected message start"):
             parse_conversation("not a message")
