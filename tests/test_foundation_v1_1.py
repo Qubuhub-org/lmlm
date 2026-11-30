@@ -61,14 +61,19 @@ class ModelProfileTests(unittest.TestCase):
              14_000_000_000, 32_000_000_000, 70_000_000_000],
         )
 
-    def test_profiles_are_not_misrepresented_as_checkpoints(self):
-        for profile in list_model_profiles():
+    def test_nano_is_configured_but_not_a_checkpoint(self):
+        nano = get_model_profile("NANO")
+        self.assertEqual(nano.status, "configured")
+        self.assertEqual(nano.architecture, "lmlm-decoder-v1")
+        self.assertFalse(nano.checkpoint_available)
+        self.assertIsNotNone(nano.config)
+
+    def test_larger_profiles_remain_targets_only(self):
+        for profile in list_model_profiles()[1:]:
             self.assertEqual(profile.status, "target_only")
             self.assertFalse(profile.checkpoint_available)
             self.assertIsNone(profile.architecture)
-
-    def test_profile_lookup_is_case_insensitive(self):
-        self.assertEqual(get_model_profile("NANO").target_parameters, 300_000_000)
+            self.assertIsNone(profile.config)
 
     def test_unknown_profile_is_rejected(self):
         with self.assertRaises(ValueError):
