@@ -41,9 +41,17 @@ def build_parser() -> argparse.ArgumentParser:
     train.add_argument("--heads", type=int, default=4)
     train.add_argument("--device", default="auto")
     train.add_argument("--seed", type=int, default=17)
-    train.add_argument("--tokenizer", choices=("byte", "bpe"), default="byte")
+    train.add_argument("--tokenizer", choices=("byte", "bpe"), default=None)
     train.add_argument("--vocab-size", type=int, default=512)
     train.add_argument("--min-frequency", type=int, default=2)
+    train.add_argument("--weight-decay", type=float, default=0.01)
+    train.add_argument("--gradient-clip", type=float, default=1.0)
+    train.add_argument("--validation-corpus", type=Path)
+    train.add_argument("--history", type=Path)
+    train.add_argument("--checkpoint-dir", type=Path)
+    train.add_argument("--eval-every", type=int, default=25)
+    train.add_argument("--save-every", type=int, default=0)
+    train.add_argument("--resume-from", type=Path)
 
     generate = commands.add_parser("generate", help="generate from a local checkpoint")
     generate.add_argument("checkpoint", type=Path)
@@ -102,23 +110,30 @@ def main() -> None:
     elif args.command == "tokenize":
         print(json.dumps(ByteTokenizer().encode(args.text), ensure_ascii=False))
     elif args.command == "train":
-        if args.tokenizer == "bpe":
-            corpus = args.corpus.read_text(encoding="utf-8")
-            tokenizer = BPETokenizer.train(
-                corpus,
-                vocab_size=args.vocab_size,
-                min_frequency=args.min_frequency,
-            )
+        if args.resume_from is not None:
+            if args.tokenizer is not None:
+                raise SystemExit("--tokenizer cannot be overridden when resuming; tokenizer is restored from the checkpoint")
+            tokenizer = None
+            config = None
         else:
-            tokenizer = ByteTokenizer()
-        config = LMLMConfig(
-            vocab_size=tokenizer.vocab_size,
-            context_length=args.context_length,
-            hidden_size=args.hidden_size,
-            num_layers=args.layers,
-            num_heads=args.heads,
-            device=args.device,
-        )
+            tokenizer_kind = args.tokenizer or "byte"
+            if tokenizer_kind == "bpe":
+                corpus = args.corpus.read_text(encoding="utf-8")
+                tokenizer = BPETokenizer.train(
+                    corpus,
+                    vocab_size=args.vocab_size,
+                    min_frequency=args.min_frequency,
+                )
+            else:
+                tokenizer = ByteTokenizer()
+            config = LMLMConfig(
+                vocab_size=tokenizer.vocab_size,
+                context_length=args.context_length,
+                hidden_size=args.hidden_size,
+                num_layers=args.layers,
+                num_heads=args.heads,
+                device=args.device,
+            )
         path = train_from_text(
             args.corpus,
             args.output,
@@ -127,12 +142,17 @@ def main() -> None:
             steps=args.steps,
             batch_size=args.batch_size,
             learning_rate=args.learning_rate,
+            weight_decay=args.weight_decay,
+            gradient_clip=args.gradient_clip,
             seed=args.seed,
+            validation_path=args.validation_corpus,
+            history_path=args.history,
+            checkpoint_dir=args.checkpoint_dir,
+            eval_every=args.eval_every,
+            save_every=args.save_every,
+            resume_from=args.resume_from,
         )
-        print(
-            f"Saved local LMLM checkpoint: {path} "
-            f"(tokenizer={args.tokenizer}, vocab_size={tokenizer.vocab_size})"
-        )
+        print(f"Saved resumable local LMLM checkpoint: {path}")
     elif args.command == "generate":
         runtime = LMLMRuntime.from_checkpoint(args.checkpoint, device=args.device)
         print(
