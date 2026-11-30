@@ -16,7 +16,9 @@ The native core currently provides:
 - A deterministic byte-pair (BPE) tokenizer trained from local text.
 - A validated decoder-only transformer with tokenizer-sized vocabularies.
 - Local checkpoint save/load, including tokenizer metadata.
-- Small-corpus training and a command-line interface.
+- Small-corpus training with resumable v3 checkpoints, optimizer/RNG state, corpus digests, and tokenizer SHA-256 binding.
+- Four-file tokenizer bundle export beside each v3 training checkpoint.
+- Periodic checkpointing, validation history, and strict resume-input verification.
 - Deterministic next-token evaluation with cross-entropy and perplexity.
 - CPU execution, with optional CUDA and Apple MPS acceleration through PyTorch.
 
@@ -181,5 +183,6 @@ The proposed family and protocol contracts are documented separately from the cu
 - [Tokenizer bundle implementation](lmlm_core/tokenizer_bundle.py) — integrity-checked four-file LMLM bundle.
 - [Conversation protocol parser](lmlm_core/protocol.py) — strict textual message parser and serializer.
 - [Model profiles](lmlm_core/model_profiles.py) — Nano configured; Mini through Titan target-only.
+- [Training lifecycle](docs/specs/LMLM_FOUNDATION_V1_4_TRAINING.md) — v3 resumable checkpoints, corpus/tokenizer integrity binding, and CPU validation.
 
-The tokenizer bundle and textual protocol parser are implemented in the native core. They validate tokenizer artifacts and message framing respectively; they do not provide binary multimodal transport, media decoding, tool execution, or tool authorization. The model-family profiles remain targets rather than trained checkpoints. Nano is now configured as a 300,174,336-parameter architecture target (within 0.1% of the nominal 300M tier); it has not yet been trained and no Nano checkpoint is released.
+The tokenizer bundle, textual protocol parser, Nano architecture profile, and resumable training/checkpoint lifecycle are implemented in the native core. v3 training checkpoints bind the exact tokenizer.model digest, model/optimizer state, RNG state, and training/validation corpus hashes. These foundations do not provide binary multimodal transport, media decoding, tool execution, or tool authorization. Nano is configured as a 300,174,336-parameter architecture target (within 0.1% of the nominal 300M tier), but no Nano checkpoint is released. The current byte tokenizer has 260 tokens; the BPE trainer may stop below 32,768 tokens, so a compatible full-size tokenizer and appropriately sized training corpus remain prerequisites for Nano training.
