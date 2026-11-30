@@ -13,6 +13,7 @@ from .tokenizer import BPETokenizer, ByteTokenizer
 from .training import train_from_text
 from .datasets import build_dataset_manifest, read_corpus_file
 from .tokenizer_bundle import export_tokenizer_bundle
+from .nano_preflight import run_nano_preflight
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -66,6 +67,14 @@ def build_parser() -> argparse.ArgumentParser:
     manifest.add_argument("--validation", nargs="+", type=Path, required=True)
     manifest.add_argument("--test", nargs="+", type=Path, required=True)
     manifest.add_argument("--output", type=Path, required=True)
+
+    nano_preflight = commands.add_parser("nano-preflight", help="validate Nano dataset/tokenizer readiness without training")
+    nano_preflight.add_argument("--train", nargs="+", type=Path, required=True)
+    nano_preflight.add_argument("--validation", nargs="+", type=Path, required=True)
+    nano_preflight.add_argument("--test", nargs="+", type=Path, required=True)
+    nano_preflight.add_argument("--output-dir", type=Path, default=Path("artifacts/nano-preflight"))
+    nano_preflight.add_argument("--vocab-size", type=int, default=32_768)
+    nano_preflight.add_argument("--min-frequency", type=int, default=2)
 
     generate = commands.add_parser("generate", help="generate from a local checkpoint")
     generate.add_argument("checkpoint", type=Path)
@@ -179,6 +188,24 @@ def main() -> None:
             train=args.train, validation=args.validation, test=args.test, output=args.output
         )
         print(json.dumps({"output": str(args.output), "counts": manifest["counts"]}, indent=2))
+    elif args.command == "nano-preflight":
+        report = run_nano_preflight(
+            train=args.train,
+            validation=args.validation,
+            test=args.test,
+            output_dir=args.output_dir,
+            vocab_size=args.vocab_size,
+            min_frequency=args.min_frequency,
+        )
+        print(json.dumps({
+            "status": report["status"],
+            "training_started": report["training_started"],
+            "parameter_count": report["architecture"]["parameter_count"],
+            "tokenizer_vocab_size": report["tokenizer"]["vocab_size"],
+            "train_tokens": report["dataset"]["token_counts"]["train"],
+            "training_state_resident_floor_gib": report["resource_estimates"]["training_state_resident_floor_gib"],
+            "report": str(args.output_dir / "nano-preflight.json"),
+        }, indent=2, sort_keys=True))
     elif args.command == "generate":
         runtime = LMLMRuntime.from_checkpoint(args.checkpoint, device=args.device)
         print(
