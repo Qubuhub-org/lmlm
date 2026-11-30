@@ -42,7 +42,7 @@ class NanoPreflightTests(unittest.TestCase):
             fake_tokenizer = mock.Mock()
             fake_tokenizer.vocab_size = 32768
             fake_tokenizer.to_dict.return_value = {"type": "bpe", "merges": []}
-            fake_tokenizer.encode.side_effect = lambda value: list(range(max(2, len(value))))
+            fake_tokenizer.encode.side_effect = lambda value: list(range(2049 if value.startswith("train corpus") else 2))
             fake_tokenizer_model_hash = "a" * 64
             with (
                 mock.patch("lmlm_core.nano_preflight.BPETokenizer.train_exact", return_value=fake_tokenizer),
