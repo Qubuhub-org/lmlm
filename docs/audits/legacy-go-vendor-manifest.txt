@@ -1,3 +1,15 @@
+# Historical Go vendor-manifest snapshot
+
+This file preserves the contents previously stored at `Modules/go.mod`.
+
+It is not an active `go.mod`, and it is not an active `vendor/modules.txt`.
+The repository audit found no Go source files, Go module root, or vendor tree.
+Do not use this snapshot to build or resolve dependencies.
+
+See [GO_MODULE_STRUCTURE_AUDIT.md](GO_MODULE_STRUCTURE_AUDIT.md) for findings and future module guidance.
+
+---
+
 # github.com/google/pprof v0.0.0-20240528025155-186aa0362fba
  ## explicit; go 1.19
 github.com/google/pprof/driver
