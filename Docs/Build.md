@@ -752,7 +752,49 @@ I recommend the following order to avoid building seven model sizes on top of an
 | 8     | Mini through Titan scaling                    | Later    |
 
 **My recommendation is to start with the tokenizer and protocol specification, then implement LMLM Nano as the first end-to-end model.** The larger models should inherit tested interfaces rather than become seven separate codebases.
+Foundation v1 specifications committed
+I executed the first LMLM Foundation milestone directly in the GitHub repository, using a separate development branch to protect main.
+Repository: Qubuhub-org/lmlm
 
+Branch: lmlm-foundation-v1
+
+Latest commit:
+
+1479145f8e659342b10e63458b1c7a33f22be859
+View development branch
+Review changes against main
+
+1. Files created
+File	Result
+docs/specs/LMLM_MODEL_FAMILY_V1.md	Created
+docs/specs/LMLM_TOKENIZER_BUNDLE_V1.md	Created
+docs/specs/LMLM_CONVERSATION_PROTOCOL_V1.md	Created
+docs/specs/lmlm-model-family.schema.json	Created
+docs/specs/lmlm-tokenizer-config.schema.json	Created
+README.md	Updated
+
+2. Verification
+Five specification files retrieved successfully.
+
+Both JSON schemas parsed successfully.
+
+README links and descriptions committed.
+
+Changes isolated from main.
+
+Not yet verified: Python tests, JSON Schema validation against sample configurations, tokenizer binary round trips, model training, and inference. No runtime implementation was added in this milestone.
+3. Next execution milestone
+I recommend moving directly into LMLM Foundation v1.1 — executable implementation:
+1. Implement the tokenizer bundle exporter and loader.
+2. Implement the binary tokenizer.model format.
+3. Add cross-artifact consistency validation.
+4. Implement the conversation protocol parser and serializer.
+5. Add the seven model-family configuration profiles.
+6. Add Nano parameter-count validation and a minimal training/inference smoke test.
+7. Add CI coverage for the new components.
+The first practical target remains LMLM Nano, with the other six tiers defined through shared configuration rather than separate codebases.
+
+No merge into main has been performed. The foundation specifications are committed and ready for implementation and review.
 ### **Execution boundary**
 
 The audit so far has been read-only. No repository files have been modified, no commits have been created, and no tests have been executed against a local checkout. The source review is not yet a complete runtime, dependency, security or test audit.
