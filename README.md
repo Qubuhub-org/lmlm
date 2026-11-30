@@ -167,3 +167,19 @@ credentials; see [SECURITY.md](SECURITY.md).
 - `server.js` — existing Node API; its chat route is a mock.
 
 Historical assets remain pending provenance and licensing review.
+
+## LMLM Foundation v1 specifications
+
+The proposed family and protocol contracts are documented separately from the current experimental text-only implementation:
+
+- [Model family specification](docs/specs/LMLM_MODEL_FAMILY_V1.md) — Nano through Titan target tiers, configuration contract and release lifecycle.
+- [Tokenizer bundle specification](docs/specs/LMLM_TOKENIZER_BUNDLE_V1.md) — four coordinated tokenizer artifacts and validation requirements.
+- [Conversation protocol specification](docs/specs/LMLM_CONVERSATION_PROTOCOL_V1.md) — message boundaries, multimodal markers, handoff semantics and tool security.
+- [Model-family JSON Schema](docs/specs/lmlm-model-family.schema.json).
+- [Tokenizer-config JSON Schema](docs/specs/lmlm-tokenizer-config.schema.json).
+- [Nano architecture and parameter budget](docs/specs/LMLM_FOUNDATION_V1_3_NANO.md) — concrete dimensions, parameter-count derivation and validation status.
+- [Tokenizer bundle implementation](lmlm_core/tokenizer_bundle.py) — integrity-checked four-file LMLM bundle.
+- [Conversation protocol parser](lmlm_core/protocol.py) — strict textual message parser and serializer.
+- [Model profiles](lmlm_core/model_profiles.py) — Nano configured; Mini through Titan target-only.
+
+The tokenizer bundle and textual protocol parser are implemented in the native core. They validate tokenizer artifacts and message framing respectively; they do not provide binary multimodal transport, media decoding, tool execution, or tool authorization. The model-family profiles remain targets rather than trained checkpoints. Nano is now configured as a 300,174,336-parameter architecture target (within 0.1% of the nominal 300M tier); it has not yet been trained and no Nano checkpoint is released.

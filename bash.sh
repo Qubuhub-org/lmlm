@@ -1,4 +1,20 @@
-pip install -e ".[runtime]"
+lmlm-tokenizer train data/corpus.txt \
+  --output artifacts/tokenizer
+
+lmlm-train \
+  --model nano \
+  --tokenizer artifacts/tokenizer \
+  --dataset data/train
+
+lmlm-eval \
+  --model artifacts/lmlm-nano
+
+lmlm-chat \
+  --model artifacts/lmlm-nano
+
+lmlm-api \
+  --model artifacts/lmlm-nano
+pip install -e ".[lmlm-runtime]"
 
 lmlm benchmark data/corpus.txt \
   --output-dir artifacts/benchmark \
