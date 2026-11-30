@@ -22,7 +22,7 @@ def _atomic_torch_save(payload: dict[str, Any], destination: Path, torch_module)
     os.close(fd)
     try:
         torch_module.save(payload, temporary)
-        with open(temporary, "rb") as stream: os.fsync(stream.fileno())
+        with open(temporary, "rb+") as stream: os.fsync(stream.fileno())
         os.replace(temporary, destination)
     except BaseException:
         try: os.unlink(temporary)
