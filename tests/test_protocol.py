@@ -47,6 +47,12 @@ class ProtocolRoundTripTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "text segment cannot be resumed"):
             serialize_conversation(messages)
 
+    def test_single_modality_segment_round_trip(self):
+        messages = [Message("user", (
+            Segment("image", "payload://sha256/abc123"),
+        ))]
+        self.assertEqual(parse_conversation(serialize_conversation(messages)), messages)
+
     def test_untrusted_region_round_trip(self):
         messages = [Message("user", (
             Segment("text", "Quoted: "),
