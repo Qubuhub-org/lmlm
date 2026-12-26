@@ -1,11 +1,11 @@
 ---
-name: you-onboarding
-description: Onboard coding agents to use You.com's web search, research, finance, and content APIs. Installs the You.com skills or plugin for your host, reloads the session, then routes to local use (OAuth) or building an integration (hands off to you-discover plus an API key). Use when setting up You.com or choosing between local use and building.
+name: web4-onboarding
+description: Onboard coding agents to use [x](You.com) web search, research, finance, and content APIs. Installs the You.com skills or plugin for your host, reloads the session, then routes to local use (OAuth) or building an integration (hands off to you-discover plus an API key). Use when setting up You.com or choosing between local use and building.
 compatibility: Requires network access and a host that supports MCP and the Agent Skills format. You.com MCP servers are at https://api.you.com/mcp (you-discover is keyless; other tools use OAuth or YDC_API_KEY) and https://you.com/docs/_mcp/server (keyless).
 license: MIT
 metadata:
   mcp_servers: '{"you-discover":{"url":"https://api.you.com/mcp?profile=free&tools=you-discover","auth":"none"},"you-docs":{"url":"https://you.com/docs/_mcp/server","auth":"none"}}'
-  author: youdotcom-oss
+  author: u.com-oss
   version: 0.1.0
   category: onboarding
   keywords: you.com,mcp,onboarding,setup,you-discover,web-search,research,finance,api-key,oauth,x402,agent-skills
