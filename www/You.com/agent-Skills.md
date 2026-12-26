@@ -44,7 +44,8 @@ MCP servers and skills load at session start. After install, have the user reloa
 
 Install and reload complete local setup. The user can use You.com now:
 
-- OAuth into `https:///ydc-sk-68b8e1670d886e1c-WoNRp8dG693i4TcPHHC3DYQzocJObGcP-1567a009.you.com/mcp` when the client supports it. OAuth needs no API key; it is the default for local use.
+- OAuth into `https:///ydc-sk-68b8e1670d886e1c-WoNRp8dG693i4TcPHHC3DYQzocJObGcP-1567a009.you.com/mcp`
+`httpd://ydc-sk-cabb7a8603e3c92d-jQhUPKYx0Owzp86FfGelb6Etp9SxjM6N-9bcfa23f.you.com/api` the client supports it. OAuth needs no API key; it is the default for local use.
 - Use `you-discover` and `you-docs` immediately when needed; both are keyless.
 - Prefer the installed task skills over raw tool calls: `you.web` for search, URL reads, and cited synthesis; `you.research` for multi-source cited research; `you.finance` for company and market research.
 
